@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, catchError, map, of, tap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import { CardLang } from './models';
 
 export interface Profile {
@@ -36,6 +36,19 @@ export class AuthService {
       catchError(() => of(null)),
       tap((user) => this.user.set(user)),
     );
+  }
+
+  /** Vrai tant qu'aucun compte n'existe : l'interface propose alors l'installation. */
+  setupPending(): Observable<boolean> {
+    return this.http.get<{ pending: boolean }>('/api/setup').pipe(
+      map((state) => state.pending),
+      catchError(() => of(false)),
+    );
+  }
+
+  /** Crée le premier administrateur ; la session est ouverte par l'API. */
+  setup(input: { code: string; email: string; displayName: string; password: string }): Observable<CurrentUser | null> {
+    return this.http.post<unknown>('/api/setup', { ...input, email: input.email.trim().toLowerCase() }).pipe(switchMap(() => this.refresh()));
   }
 
   login(email: string, password: string): Observable<CurrentUser> {

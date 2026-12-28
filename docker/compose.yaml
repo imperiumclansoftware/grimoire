@@ -1,7 +1,8 @@
-# Grimoire avec sa base. Aucun secret à fournir :
+# Grimoire avec sa base. Aucun secret à fournir (APP_SECRET et mot de passe PostgreSQL générés au premier lancement) :
 #   cp docker/.env.example docker/.env      (adresse publique et port)
 #   docker compose -f docker/compose.yaml --env-file docker/.env up -d
-#   docker compose -f docker/compose.yaml exec grimoire php bin/console app:user:create vous@example.org "Votre nom" --admin
+#   docker compose -f docker/compose.yaml logs grimoire | grep INSTALLATION   → code d'installation
+# puis ouvrez l'adresse publique : la page d'installation crée le premier administrateur avec ce code.
 # Le service « catalog » télécharge ensuite les cartes : quelques minutes pour chercher, environ une heure pour scanner.
 name: grimoire
 
@@ -49,7 +50,7 @@ x-postgres: &postgres
     start_period: 60s
 
 x-app: &app
-  image: ${GRIMOIRE_IMAGE:-grimoire}:${GRIMOIRE_VERSION:-latest}
+  image: ${GRIMOIRE_IMAGE:-iemperor/grimoire}:${GRIMOIRE_VERSION:-latest}
   restart: unless-stopped
   environment: &env
     # APP_SECRET et la connexion à la base sont générés au premier lancement dans /data/.env.prod.local.

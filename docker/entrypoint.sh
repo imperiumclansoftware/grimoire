@@ -91,8 +91,7 @@ done
 php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 php bin/console cache:warmup
 
-if [ "$(php bin/console dbal:run-sql --format=json 'SELECT count(*) AS n FROM app_user' 2>/dev/null | tr -dc 0-9)" = 0 ]; then
-	echo 'Grimoire : aucun compte. Créez le premier administrateur avec : php bin/console app:user:create <e-mail> "<nom>" --admin'
-fi
+# Tant qu'aucun compte n'existe : code à saisir dans l'interface pour créer le premier administrateur.
+php bin/console app:setup:code --no-interaction
 
 exec "$@"

@@ -15,17 +15,21 @@ Symfony 8 (PHP 8.4), Angular 22 avec `ic-angular-uikit`, PostgreSQL 16.
 
 Il faut Docker et un reverse proxy HTTPS : les navigateurs refusent la caméra et la connexion sans HTTPS.
 
+Image publiée : [`iemperor/grimoire`](https://hub.docker.com/r/iemperor/grimoire).
+
 ```bash
-docker build -t grimoire .
 cp docker/.env.example docker/.env          # adresse publique et port
 docker compose -f docker/compose.yaml --env-file docker/.env up -d
-docker compose -f docker/compose.yaml exec grimoire \
-  php bin/console app:user:create vous@example.org "Votre nom" --admin
+docker compose -f docker/compose.yaml logs grimoire | grep INSTALLATION
 ```
 
-Aucun secret à fournir, ils sont générés au premier lancement. Le service `catalog` télécharge les cartes : la recherche fonctionne au bout de quelques minutes, le scan au bout d'une heure environ (1 Go de vignettes). Il repasse ensuite toutes les 12 heures. Suivre l'avancement : `docker compose -f docker/compose.yaml logs -f catalog`.
+Ouvrez ensuite l'adresse publique : la page d'installation demande le code affiché dans les journaux et crée le premier administrateur. Ce code change à chaque redémarrage tant qu'aucun compte n'existe, puis disparaît.
+
+Aucun secret à fournir : `APP_SECRET` et le mot de passe PostgreSQL sont générés au premier lancement (volumes `grimoire_data` et `database_secret`). Le service `catalog` télécharge les cartes : la recherche fonctionne au bout de quelques minutes, le scan au bout d'une heure environ (1 Go de vignettes). Il repasse ensuite toutes les 12 heures. Suivre l'avancement : `docker compose -f docker/compose.yaml logs -f catalog`.
 
 **À sauvegarder** : les volumes `database_data` et `grimoire_data`.
+
+Construire l'image soi-même : `docker build --build-arg APP_VERSION=0.1.0 -t iemperor/grimoire:0.1.0 .` à la racine du dépôt.
 
 ## Développer
 

@@ -7,6 +7,9 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Empreinte du code d'installation (premier administrateur) ; /data/setup-code dans l'image Docker.
+    app.setup_code_file: '%env(default:app.setup_code_file_default:GRIMOIRE_SETUP_CODE_FILE)%'
+    app.setup_code_file_default: '%kernel.project_dir%/var/setup-code'
 
 services:
     # default configuration for services in *this* file

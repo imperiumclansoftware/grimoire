@@ -21,6 +21,8 @@ ENV APP_VERSION=${APP_VERSION} \
     APP_ENV=prod \
     APP_DEBUG=0 \
     COMPOSER_ALLOW_SUPERUSER=1 \
+    # Code d'installation (empreinte) tant que le premier administrateur n'est pas créé.
+    GRIMOIRE_SETUP_CODE_FILE=/data/setup-code \
     XDG_DATA_HOME=/data/caddy \
     XDG_CONFIG_HOME=/data/caddy-config
 
