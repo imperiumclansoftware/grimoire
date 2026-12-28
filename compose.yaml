@@ -1,0 +1,13 @@
+# Environnement local : PostgreSQL uniquement. Mots de passe factices (dev).
+name: grimoire-dev
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: grimoire
+      POSTGRES_USER: grimoire
+      POSTGRES_PASSWORD: grimoire-dev
+    ports: ['5436:5432']
+    volumes: ['db-data:/var/lib/postgresql/data']
+volumes:
+  db-data:

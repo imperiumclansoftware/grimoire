@@ -1,0 +1,66 @@
+<div class="page">
+  <header class="page-head">
+    <h1>Scanner</h1>
+    @if (added()) { <p class="num" role="status">{{ added() }} {{ added() > 1 ? 'cartes ajoutées' : 'carte ajoutée' }}</p> }
+  </header>
+  <div class="layout">
+    <div class="viewfinder" [class.paused]="selected()" [class.off]="camera() !== 'on'">
+      <video #video playsinline muted aria-label="Image de la caméra"></video>
+      <div #guide class="guide" aria-hidden="true"></div>
+      @if (camera() === 'on' && !selected()) {
+        <p class="hint">{{ offline() ? 'Serveur injoignable, nouvel essai…' : 'Placez la carte dans le cadre' }}</p>
+      }
+      @if (torch() !== null) {
+        <button class="torch" type="button" uiIconButton icon="flashlight" variant="secondary" label="Lampe" [pressed]="torch() ?? false" (click)="toggleTorch()"></button>
+      }
+    </div>
+
+    <div class="stack" aria-live="polite">
+      @if (camera() === 'denied') {
+        <ui-alert tone="warning" [autoHide]="false" [title]="'Accès à la caméra refusé'">Autorisez la caméra pour ce site dans les réglages du navigateur, puis réessayez.</ui-alert>
+        <div><button type="button" uiButton icon="camera" (click)="start()">Réessayer</button></div>
+      } @else if (camera() === 'unavailable') {
+        <ui-alert tone="warning" [autoHide]="false" [title]="'Caméra indisponible'">Aucune caméra utilisable n’a été trouvée. Sur mobile, le site doit être ouvert en HTTPS. Vous pouvez aussi choisir une photo.</ui-alert>
+      }
+      @if (noMatch()) {
+        <ui-alert tone="warning" [autoHide]="false" [title]="'Carte non reconnue'">Recadrez la photo au plus près de la carte, sans reflet, puis réessayez.</ui-alert>
+      }
+
+      @if (selected(); as card) {
+        <section class="panel stack result" aria-label="Carte reconnue">
+          <div class="found">
+            <app-card-image [print]="print() ?? card.print" [alt]="card | cardName" [lang]="lot()?.lang" [foil]="lot()?.finish === 'foil'" eager />
+            <div class="stack">
+              <div>
+                <h2>{{ card | cardName }}</h2>
+                <p class="muted small">{{ card.typeLine }}</p>
+                <p class="small num">{{ card.owned ? card.owned + ' déjà en collection' : 'Pas encore en collection' }}</p>
+              </div>
+              @if (prints().length > 1) {
+                <p class="small muted">Vérifiez l’édition : {{ prints().length }} existent, parfois avec la même illustration.</p>
+              }
+            </div>
+          </div>
+          @if (lot(); as value) { <app-lot-form [prints]="prints()" [lot]="value" (lotChange)="lot.set($event)" /> }
+          <div class="row">
+            <button type="button" uiButton icon="plus" [loading]="pending()" (click)="add()">Ajouter et continuer</button>
+            <button type="button" uiButton variant="ghost" (click)="resume()">Ignorer</button>
+          </div>
+          @if (others().length) {
+            <div class="stack">
+              <h3 class="small">Ce n’est pas la bonne carte ?</h3>
+              <ul>
+                @for (other of others(); track other.id) {
+                  <li><button type="button" (click)="select(other)"><app-card-image [print]="other.print" [alt]="other | cardName" /></button></li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+      } @else {
+        <p class="muted">La carte est reconnue à son illustration : posez-la à plat, bien éclairée, sans reflet. L’image reste sur votre appareil.</p>
+        <label class="file"><ui-icon name="image" />Choisir une photo<input type="file" accept="image/*" (change)="photo($event)" /></label>
+      }
+    </div>
+  </div>
+</div>

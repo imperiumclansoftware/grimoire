@@ -1,0 +1,128 @@
+.layout {
+  display: grid;
+  gap: var(--ui-space-4);
+}
+
+.viewfinder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(62dvh, 34rem);
+  overflow: hidden;
+  background: #05080a;
+  border-radius: var(--ui-radius-lg);
+
+  &.off {
+    height: 10rem;
+
+    .guide {
+      opacity: 0.4;
+    }
+  }
+
+  &.paused video {
+    opacity: 0.35;
+  }
+}
+
+video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.guide {
+  position: relative;
+  height: 82%;
+  max-width: 88%;
+  aspect-ratio: var(--app-card-ratio);
+  border: 3px solid #9be8c2;
+  border-radius: 4.75% / 3.4%;
+  box-shadow: 0 0 0 100vmax rgb(5 8 10 / 0.5);
+}
+
+.hint {
+  position: absolute;
+  bottom: var(--ui-space-2);
+  padding: var(--ui-space-1) var(--ui-space-3);
+  color: #fff;
+  font-size: var(--ui-font-size-sm);
+  background: rgb(5 8 10 / 0.8);
+  border-radius: var(--ui-radius-full);
+}
+
+.torch {
+  position: absolute;
+  top: var(--ui-space-3);
+  inset-inline-end: var(--ui-space-3);
+}
+
+.found {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--ui-space-4);
+}
+
+ul {
+  display: grid;
+  gap: var(--ui-space-2);
+  grid-template-columns: repeat(5, minmax(0, 5rem));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+}
+
+.file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0 var(--ui-space-4);
+  font-weight: 500;
+  border: 1px solid var(--ui-color-border-control);
+  border-radius: var(--ui-radius-md);
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--ui-color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem);
+    align-items: start;
+  }
+}
+
+/* Sur mobile, le résultat recouvre le viseur : pas besoin de faire défiler entre deux cartes. */
+@media (max-width: 59.99rem) {
+  .viewfinder.paused {
+    height: 5rem;
+
+    .guide {
+      display: none;
+    }
+  }
+}

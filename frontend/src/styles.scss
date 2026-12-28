@@ -1,0 +1,157 @@
+/* Thème Grimoire : jetons du kit surchargés. Contrastes texte ≥ 4,5:1 dans les deux thèmes. */
+:root {
+  --app-font-title: 'Vollkorn Variable', Georgia, serif;
+  --app-card-ratio: 63 / 88;
+  --app-nav-height: 3.75rem;
+}
+
+[data-ui-theme='light'] {
+  --ui-color-bg: #f3f6f4;
+  --ui-color-surface: #ffffff;
+  --ui-color-primary: #1f6f4f;
+  --ui-color-primary-hover: #175a3f;
+  --ui-color-primary-subtle: #dcefe5;
+  --ui-color-primary-text: #175a3f;
+  --ui-color-on-primary: #ffffff;
+  --ui-color-focus-ring: #1f6f4f;
+  --ui-chart-1: #1f6f4f;
+}
+
+[data-ui-theme='dark'] {
+  --ui-color-bg: #10161a;
+  --ui-color-surface: #172025;
+  --ui-color-surface-raised: #1e292f;
+  --ui-color-surface-sunken: #0c1114;
+  --ui-color-border: #2a373e;
+  --ui-color-border-strong: #3a4a52;
+  --ui-color-primary: #237a56;
+  --ui-color-primary-hover: #1c6548;
+  --ui-color-primary-subtle: rgb(64 176 125 / 0.16);
+  --ui-color-primary-text: #86d6ae;
+  --ui-color-on-primary: #ffffff;
+  --ui-color-focus-ring: #86d6ae;
+  --ui-chart-1: #3fa97a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--app-font-title);
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.2rem);
+}
+
+h2 {
+  font-size: 1.3rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--ui-color-primary-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.page {
+  display: grid;
+  gap: var(--ui-space-5);
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.stack {
+  display: grid;
+  gap: var(--ui-space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.muted {
+  color: var(--ui-color-text-muted);
+}
+
+.small {
+  font-size: var(--ui-font-size-sm);
+}
+
+.num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.panel {
+  padding: var(--ui-space-4);
+  background: var(--ui-color-surface);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+}
+
+.fields {
+  display: grid;
+  gap: var(--ui-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: end;
+}
+
+.card-grid {
+  display: grid;
+  gap: var(--ui-space-4) var(--ui-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 9.5rem), 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-8) var(--ui-space-4);
+  text-align: center;
+  border: 1px dashed var(--ui-color-border-strong);
+  border-radius: var(--ui-radius-lg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

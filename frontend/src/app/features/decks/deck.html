@@ -1,0 +1,162 @@
+@if (resource.error()) {
+  <ui-alert tone="danger" [autoHide]="false">Ce deck est introuvable ou n’est plus partagé. <a routerLink="/decks">Revenir aux decks</a></ui-alert>
+}
+@if (deck(); as d) {
+  <div class="page">
+    <header class="page-head">
+      <div>
+        <h1>{{ d.name }}</h1>
+        <p class="muted num">
+          {{ format() }} · {{ totals().cards }} cartes · {{ totals().price | price }}
+          @if (!d.editable) { · par {{ d.owner }} }
+        </p>
+      </div>
+      <div class="row">
+        @if (d.editable) {
+          <button type="button" uiButton variant="outline" size="sm" icon="pencil" (click)="openSettings(d)">Réglages</button>
+          <button type="button" uiButton variant="outline" size="sm" icon="upload" (click)="unknown.set([]); importing.set(true)">Coller une liste</button>
+        }
+        <button type="button" uiButton variant="outline" size="sm" icon="download" (click)="exportList()">Exporter</button>
+        <button type="button" uiButton variant="outline" size="sm" icon="copy" (click)="duplicate()">Dupliquer</button>
+      </div>
+    </header>
+    @if (d.description) {
+      <p class="description">{{ d.description }}</p>
+    }
+
+    <ui-segmented-control class="views" ariaLabel="Partie du deck affichée" fullWidth [value]="view()" (selectionChange)="setView($event)">
+      <ui-segment value="list" label="Cartes" />
+      @if (d.editable) { <ui-segment value="add" label="Ajouter" /> }
+      <ui-segment value="analysis" label="Analyse" [badge]="d.issues.length || undefined" />
+    </ui-segmented-control>
+
+    <div class="columns" [class.readonly]="!d.editable" [attr.data-view]="view()">
+      @if (d.editable) {
+        <section class="add stack" aria-label="Ajouter des cartes">
+          <ui-text-field label="Ajouter une carte" type="search" placeholder="Nom en français ou en anglais" prefixIcon="search" clearable [value]="query()" (valueChange)="query.set($event)" />
+          <div class="fields">
+            <ui-select label="Zone" [options]="boardOptions" [value]="addBoard()" (selectionChange)="addBoard.set($event?.value ?? 'main')" />
+            <ui-switch [checked]="ownedOnly()" (changed)="ownedOnly.set($event)">Que je possède</ui-switch>
+          </div>
+          @if (query().trim().length > 1 || ownedOnly()) {
+            <ul class="results">
+              @for (card of results()?.items ?? []; track card.id) {
+                <li>
+                  <app-card-image [print]="card.print" [alt]="''" />
+                  <div>
+                    <strong>{{ card | cardName }}</strong>
+                    <p class="small muted"><app-mana [text]="card.manaCost" /></p>
+                    <p class="small muted num">{{ card.owned ? card.owned + ' en collection' : 'Non possédée' }}@if (inDeck(card); as n) { · {{ n }} dans le deck }</p>
+                  </div>
+                  <button type="button" uiIconButton icon="plus" variant="secondary" [tooltip]="false" [disabled]="busy()" [label]="'Ajouter au deck : ' + card.name" (click)="add(card)"></button>
+                </li>
+              } @empty {
+                @if (results()) { <li class="muted">Aucune carte légale dans ce format.</li> }
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      <section class="list" aria-label="Cartes du deck">
+        @for (section of sections(); track section.title) {
+          <div class="group">
+            <h2>{{ section.title }} <span class="muted num">{{ section.count }}</span></h2>
+            <ul>
+              @for (entry of section.entries; track entry.board + entry.card.id) {
+                <li>
+                  @if (d.editable) {
+                    <app-stepper [label]="entry.card.name" [value]="entry.quantity" (valueChange)="setQuantity(entry, $event)" />
+                  } @else {
+                    <span class="num quantity">{{ entry.quantity }}</span>
+                  }
+                  <a [routerLink]="['/cartes', entry.card.id]" [queryParams]="{ print: entry.card.print.id }">{{ entry.card | cardName }}</a>
+                  @if (flagged().has(entry.card.id)) { <ui-icon class="warn" name="triangle-alert" label="Non conforme au format" /> }
+                  <span class="cost"><app-mana [text]="entry.card.manaCost" /></span>
+                  @if (d.missing.cards[entry.card.id]; as lack) { <span class="lack small num">manque {{ lack }}</span> }
+                  <span class="small muted num price">{{ entry.card.print.priceEur ?? entry.card.print.priceEurFoil | price }}</span>
+                  @if (d.editable) {
+                    <ui-select class="move" size="sm" [ariaLabel]="'Zone de ' + entry.card.name" [options]="boardOptions" [value]="entry.board" (selectionChange)="move(entry, $event?.value)" />
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        } @empty {
+          <div class="empty"><h2>Ce deck est vide</h2>@if (d.editable) { <p class="muted">Cherchez une carte à ajouter, ou collez une liste existante.</p> }</div>
+        }
+      </section>
+
+      <aside class="analysis stack" aria-label="Analyse">
+        <section class="panel stack">
+          <h2>Conformité</h2>
+          @if (d.format === 'casual') {
+            <p class="muted">Deck libre : aucune règle de format n’est vérifiée.</p>
+          } @else if (d.issues.length === 0) {
+            <p class="row ok"><ui-icon name="check" />Conforme au format {{ format() }}.</p>
+          } @else {
+            <ul class="issues">
+              @for (issue of d.issues; track $index) {
+                <li [class]="issue.level"><ui-icon name="triangle-alert" />{{ issue.message }}</li>
+              }
+            </ul>
+          }
+        </section>
+        <section class="panel stack">
+          <h2>Cartes manquantes</h2>
+          @if (d.missing.count === 0) {
+            <p class="row ok"><ui-icon name="check" />Vous possédez toutes les cartes.</p>
+          } @else {
+            <p><strong class="num">{{ d.missing.count }} cartes</strong> à trouver, environ <strong class="num">{{ d.missing.cost | price }}</strong> à l’édition la moins chère.</p>
+            @if (d.missing.unpriced) { <p class="small muted num">{{ d.missing.unpriced }} sans prix connu, non comptées.</p> }
+            <p class="small muted">Terrains de base exclus. Les cartes déjà utilisées dans vos autres decks sont considérées comme disponibles.</p>
+          }
+        </section>
+        <section class="panel stack">
+          <h2>Courbe de mana</h2>
+          <ui-chart type="bar" showValues [data]="curve()" [height]="180" label="Sorts par coût de mana" [legend]="false" categoryLabel="Coût" />
+          <p class="small muted num">{{ totals().lands }} terrains · coût moyen {{ totals().averageCost | number: '1.1-1' }}</p>
+          @if (symbols().length) {
+            <p class="row num">@for (s of symbols(); track s[0]) { <span><i [class]="'ms ms-cost ms-' + s[0].toLowerCase()" aria-hidden="true"></i> {{ s[1] }}</span> }</p>
+          }
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <ui-dialog [title]="'Réglages du deck'" [open]="settings() !== null" (closed)="settings.set(null); deleting.set(false)">
+    @if (settings(); as s) {
+      <div class="stack">
+        <ui-text-field label="Nom" [maxLength]="120" [value]="s.name" (valueChange)="patchSettings({ name: $event })" />
+        <ui-select label="Format" [options]="formats" [value]="s.format" (selectionChange)="patchSettings({ format: $event?.value ?? 'casual' })" />
+        <ui-textarea label="Notes" [value]="s.description" (valueChange)="patchSettings({ description: $event })" />
+        <ui-switch description="Les autres membres peuvent le lire et le copier, pas le modifier." [checked]="s.shared" (changed)="patchSettings({ shared: $event })">Partager avec les membres</ui-switch>
+      </div>
+    }
+    <div uiDialogFooter>
+      @if (deleting()) {
+        <button type="button" uiButton variant="danger" (click)="remove()">Supprimer définitivement</button>
+        <button type="button" uiButton variant="ghost" (click)="deleting.set(false)">Annuler</button>
+      } @else {
+        <button type="button" uiButton variant="ghost" icon="trash-2" (click)="deleting.set(true)">Supprimer</button>
+        <button type="button" uiButton [disabled]="!settings()?.name?.trim()" (click)="saveSettings()">Enregistrer</button>
+      }
+    </div>
+  </ui-dialog>
+
+  <ui-dialog [title]="'Coller une liste'" [open]="importing()" (closed)="importing.set(false)">
+    <div class="stack">
+      @if (unknown().length) {
+        <ui-alert tone="warning" [autoHide]="false" [title]="'Cartes non reconnues'">{{ unknown().join(', ') }}</ui-alert>
+      }
+      <ui-textarea label="Liste du deck" hint="Une carte par ligne, par exemple « 4 Lightning Bolt ». Formats Arena, MTGO, Moxfield et Archidekt acceptés." [rows]="10" [value]="importText()" (valueChange)="importText.set($event)" />
+      <ui-switch [checked]="importReplace()" (changed)="importReplace.set($event)">Remplacer le contenu actuel</ui-switch>
+    </div>
+    <div uiDialogFooter><button type="button" uiButton [disabled]="!importText().trim()" [loading]="busy()" (click)="importList()">Ajouter les cartes</button></div>
+  </ui-dialog>
+
+  <ui-dialog [title]="'Liste du deck'" [open]="exported() !== null" (closed)="exported.set(null)">
+    <pre>{{ exported() }}</pre>
+    <div uiDialogFooter><button type="button" uiButton icon="copy" (click)="copy(exported() ?? '')">Copier</button></div>
+  </ui-dialog>
+}
